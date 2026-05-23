@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Reminder Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT PANEL -->
+
+    <div class="left-panel">
+
+        <h1>
+            🗓️ Calendar & Reminder App
+        </h1>
+
+        <p class="subtitle">
+            Organize your schedule beautifully
+        </p>
+
+        <!-- REAL CALENDAR -->
+
+        <div class="calendar-box">
+
+            <h2 id="currentDate"></h2>
+
+            <div class="mini-calendar">
+
+                <div class="days">
+
+                    <span>Sun</span>
+                    <span>Mon</span>
+                    <span>Tue</span>
+                    <span>Wed</span>
+                    <span>Thu</span>
+                    <span>Fri</span>
+                    <span>Sat</span>
+
+                </div>
+
+                <div id="calendarDates"
+                     class="dates">
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FORM -->
+
+        <form method="POST">
+
+            <input
+                type="text"
+                name="title"
+                placeholder="Reminder Title"
+                required
+            >
+
+            <input
+                type="date"
+                name="date"
+                required
+            >
+
+            <input
+                type="time"
+                name="time"
+                required
+            >
+
+            <button type="submit">
+                Add Reminder
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+
+    <div class="right-panel">
+
+        <!-- TODAY -->
+
+        <h2 class="section-title">
+            📅 Today's Reminders
+        </h2>
+
+        {% if today_reminders %}
+
+            {% for reminder in today_reminders %}
+
+            <div class="reminder-card today-card">
+
+                <h3>
+                    {{ reminder.title }}
+                </h3>
+
+                <p>
+                    ⏰ {{ reminder.time }}
+                </p>
+
+                <a href="/delete/{{ reminder.id }}">
+                    Delete
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty-text">
+                No reminders for today
+            </p>
+
+        {% endif %}
+
+        <!-- UPCOMING -->
+
+        <h2 class="section-title">
+            🚀 Upcoming Reminders
+        </h2>
+
+        {% if upcoming_reminders %}
+
+            {% for reminder in upcoming_reminders %}
+
+            <div class="reminder-card upcoming-card">
+
+                <h3>
+                    {{ reminder.title }}
+                </h3>
+
+                <p>
+                    📅 {{ reminder.date }}
+                </p>
+
+                <p>
+                    ⏰ {{ reminder.time }}
+                </p>
+
+                <a href="/delete/{{ reminder.id }}">
+                    Delete
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty-text">
+                No upcoming reminders
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT CALENDAR -->
+
+<script>
+
+const date = new Date();
+
+const monthNames = [
+    "January","February","March",
+    "April","May","June",
+    "July","August","September",
+    "October","November","December"
+];
+
+document.getElementById("currentDate").innerHTML =
+    `📅 ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+
+const firstDay =
+    new Date(
+        date.getFullYear(),
+        date.getMonth(),
+        1
+    ).getDay();
+
+const totalDays =
+    new Date(
+        date.getFullYear(),
+        date.getMonth() + 1,
+        0
+    ).getDate();
+
+const calendar =
+    document.getElementById("calendarDates");
+
+for(let i = 0; i < firstDay; i++){
+
+    const empty =
+        document.createElement("span");
+
+    calendar.appendChild(empty);
+}
+
+for(let day = 1; day <= totalDays; day++){
+
+    const dateBox =
+        document.createElement("span");
+
+    dateBox.innerText = day;
+
+    if(day === date.getDate()){
+
+        dateBox.classList.add("today");
+    }
+
+    calendar.appendChild(dateBox);
+}
+
+</script>
+
+</body>
+
+</html>
