@@ -5,14 +5,12 @@ from datetime import date
 app = Flask(__name__)
 
 # DATABASE CONFIG
-
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///reminders.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
 
 # DATABASE MODEL
-
 class Reminder(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
@@ -24,7 +22,6 @@ class Reminder(db.Model):
     time = db.Column(db.String(100), nullable=False)
 
 # HOME PAGE
-
 @app.route('/')
 def home():
 
@@ -33,7 +30,6 @@ def home():
     today_date = str(date.today())
 
     today_reminders = []
-
     upcoming_reminders = []
 
     for reminder in reminders:
@@ -53,14 +49,11 @@ def home():
     )
 
 # ADD REMINDER
-
 @app.route('/add', methods=['POST'])
 def add():
 
     title = request.form['title']
-
     reminder_date = request.form['date']
-
     reminder_time = request.form['time']
 
     new_reminder = Reminder(
@@ -70,29 +63,25 @@ def add():
     )
 
     db.session.add(new_reminder)
-
     db.session.commit()
 
     return redirect('/')
 
 # DELETE REMINDER
-
 @app.route('/delete/<int:id>')
 def delete(id):
 
-    reminder = Reminder.query.get(id)
+    reminder = Reminder.query.get_or_404(id)
 
     db.session.delete(reminder)
-
     db.session.commit()
 
     return redirect('/')
 
 # RUN APP
 if __name__ == "__main__":
+
     with app.app_context():
         db.create_all()
 
     app.run(debug=True)
-
-app = app
